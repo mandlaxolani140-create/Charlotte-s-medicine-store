@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Place Your Order</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --card: #13131e;
+    --border: rgba(255,255,255,0.06);
+    --accent: #4ade80;
+    --accent2: #22d3a4;
+    --text: #ede9e0;
+    --muted: #6b6b88;
+    --radius: 20px;
+    --wa: #25D366;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Jost', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(74,222,128,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 100%, rgba(34,211,164,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(74,222,128,0.03) 0%, transparent 70%);
+  }
+  .grid-lines {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.025;
+    background-image: linear-gradient(rgba(74,222,128,1) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,1) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* LAYOUT */
+  .page-wrap {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    width: 100%; max-width: 640px;
+    padding: 32px 0 0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: .85rem; text-decoration: none;
+    padding: 8px 16px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    transition: all .2s; cursor: pointer;
+    font-family: 'Jost', sans-serif; letter-spacing: .04em;
+  }
+  .back-btn:hover { color: var(--accent); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.05); }
+  .reset-btn {
+    display: flex; align-items: center; gap: 8px;
+    color: rgba(255,100,100,0.7); font-size: .85rem;
+    padding: 8px 16px; border-radius: 10px;
+    border: 1px solid rgba(255,100,100,0.2);
+    background: transparent;
+    transition: all .2s; cursor: pointer;
+    font-family: 'Jost', sans-serif; letter-spacing: .04em;
+  }
+  .reset-btn:hover { color: #ff6b6b; border-color: rgba(255,100,100,0.5); background: rgba(255,100,100,0.07); }
+
+  /* STEP INDICATOR */
+  .steps {
+    display: flex; align-items: center; gap: 0;
+    margin: 40px 0 0; width: 100%; max-width: 640px;
+  }
+  .step {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 500;
+    color: var(--muted); transition: color .3s;
+    position: relative;
+  }
+  .step.active { color: var(--accent); }
+  .step.done { color: var(--accent2); }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 600; flex-shrink: 0;
+    transition: all .3s;
+  }
+  .step.active .step-num { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: 0 0 16px rgba(74,222,128,0.4); }
+  .step.done .step-num { background: var(--accent2); color: #000; border-color: var(--accent2); }
+  .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 8px; }
+
+  /* CARDS / PANELS */
+  .panel {
+    width: 100%; max-width: 640px;
+    margin-top: 32px;
+    display: none;
+    animation: panelIn .4s ease both;
+  }
+  .panel.active { display: block; }
+  @keyframes panelIn { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+  /* PRODUCT DISPLAY */
+  .product-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex; gap: 24px; align-items: center;
+    margin-bottom: 8px;
+    position: relative; overflow: hidden;
+  }
+  .product-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(74,222,128,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .product-img {
+    width: 90px; height: 90px; border-radius: 14px;
+    background: #0a0a14; object-fit: cover; flex-shrink: 0;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .product-img img { width:100%; height:100%; object-fit:cover; }
+  .product-info { flex: 1; }
+  .product-badge-small {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+    background: rgba(74,222,128,0.1); color: var(--accent);
+    border: 1px solid rgba(74,222,128,0.2); margin-bottom: 6px; font-weight: 600;
+  }
+  .product-name-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 4px;
+  }
+  .product-price-display {
+    font-size: 1.2rem; font-weight: 600; color: var(--accent);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .selected-tag {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(74,222,128,0.15); color: var(--accent);
+    border: 1px solid rgba(74,222,128,0.3);
+    border-radius: 8px; padding: 4px 10px;
+    font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  }
+
+  /* PANEL HEADING */
+  .panel-head { margin-bottom: 28px; }
+  .panel-head h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  .panel-head p { color: var(--muted); font-size: .92rem; line-height: 1.6; font-weight: 300; }
+
+  /* FORM */
+  .form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px;
+    position: relative; overflow: hidden;
+  }
+  .form-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+  .field-group { margin-bottom: 20px; }
+  .field-label {
+    display: block; font-size: .75rem; color: var(--muted);
+    letter-spacing: .1em; text-transform: uppercase; font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .field-input {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 16px; color: var(--text);
+    font-family: 'Jost', sans-serif; font-size: 1rem;
+    outline: none; transition: all .2s;
+    -webkit-appearance: none;
+  }
+  .field-input:focus { border-color: rgba(74,222,128,0.5); box-shadow: 0 0 0 3px rgba(74,222,128,0.08); }
+  .field-input::placeholder { color: rgba(255,255,255,0.18); }
+
+  /* CONTACT METHOD SELECTOR */
+  .contact-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .method-card {
+    padding: 14px 16px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .method-card:hover { border-color: rgba(74,222,128,0.3); }
+  .method-card.selected { border-color: var(--accent); background: rgba(74,222,128,0.08); box-shadow: 0 0 0 1px rgba(74,222,128,0.2); }
+  .method-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .method-icon.wa { background: rgba(37,211,102,0.15); }
+  .method-icon.em { background: rgba(74,222,128,0.1); }
+  .method-icon svg { width: 20px; height: 20px; }
+  .method-label { font-size: .9rem; font-weight: 500; }
+  .method-sub { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+  .contact-input-wrap { display: none; }
+  .contact-input-wrap.show { display: block; animation: panelIn .3s ease both; }
+
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%; padding: 16px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000; font-family: 'Jost', sans-serif;
+    font-size: 1rem; font-weight: 700; letter-spacing: .06em;
+    border: none; cursor: pointer; transition: all .25s;
+    margin-top: 8px; text-transform: uppercase;
+    position: relative; overflow: hidden;
+  }
+  .submit-btn::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,0); transition:background .2s; }
+  .submit-btn:hover::after { background:rgba(255,255,255,0.12); }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(74,222,128,0.25); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* SUCCESS */
+  .success-panel {
+    text-align: center; padding: 60px 32px;
+    background: var(--card); border: 1px solid rgba(74,222,128,0.2);
+    border-radius: var(--radius);
+  }
+  .success-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(74,222,128,0.15);
+    border: 2px solid rgba(74,222,128,0.4);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    animation: popIn .5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  }
+  @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+  .success-sub { color: var(--muted); font-size: .95rem; line-height: 1.6; max-width: 400px; margin: 0 auto 32px; }
+  .order-summary-box {
+    background: var(--surface); border-radius: 14px; padding: 20px;
+    text-align: left; border: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: .9rem; border-bottom: 1px solid var(--border); }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-label { color: var(--muted); }
+  .summary-val { font-weight: 500; color: var(--text); }
+  .back-home-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Jost', sans-serif;
+    font-size: .9rem; font-weight: 500; text-decoration: none;
+    transition: all .2s; cursor: pointer;
+  }
+  .back-home-btn:hover { border-color: rgba(74,222,128,0.3); color: var(--accent); }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--card); border: 1px solid var(--accent);
+    border-radius: 14px; padding: 14px 24px; font-size: .9rem; color: var(--accent);
+    opacity: 0; transition: all .3s; pointer-events: none; z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ERROR */
+  .field-error { font-size: .78rem; color: #ff6b6b; margin-top: 6px; display: none; }
+  .field-error.show { display: block; }
+  .field-input.err { border-color: rgba(255,107,107,0.5); }
+
+  @media(max-width:480px) {
+    .contact-methods { grid-template-columns: 1fr; }
+    .product-banner { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="grid-lines"></div>
+
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <a class="back-btn" id="backBtn" href="javascript:void(0)" onclick="goBack()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Store
+    </a>
+    <button class="reset-btn" onclick="resetAll()">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Reset
+    </button>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="step1">
+      <div class="step-num">1</div>
+      <span>Your Product</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <span>Your Details</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <span>Confirmed</span>
+    </div>
+  </div>
+
+  <!-- PANEL 1: PRODUCT CONFIRM -->
+  <div class="panel active" id="panel1">
+    <div class="panel-head">
+      <h2>You selected this product</h2>
+      <p>Review your selection below. You can go back to change it anytime.</p>
+    </div>
+    <div class="product-banner" id="productBanner">
+      <div class="product-img" id="productImgDisplay">
+        <svg width="30" height="30" fill="none" viewBox="0 0 24 24" stroke="#7a7a9a" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
+      <div class="product-info">
+        <div class="product-badge-small" id="productBadgeDisplay">Product</div>
+        <div class="product-name-display" id="productNameDisplay">Loading…</div>
+        <div class="product-price-display" id="productPriceDisplay"></div>
+      </div>
+      <div class="selected-tag">Selected ✓</div>
+    </div>
+    <div style="margin-top:24px;">
+      <button class="submit-btn" onclick="goToStep2()">Continue — Fill in My Details →</button>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:.8rem;margin-top:16px;">Not the right product? Click <strong style="color:var(--text);">Back to Store</strong> to change your selection.</p>
+  </div>
+
+  <!-- PANEL 2: DETAILS FORM -->
+  <div class="panel" id="panel2">
+    <div class="panel-head">
+      <h2>Your details</h2>
+      <p>Fill in your information so we can get back to you about your order.</p>
+    </div>
+
+    <!-- Product reminder -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;font-size:.88rem;">
+      <span style="color:var(--muted);">Ordering:</span>
+      <span style="font-weight:600;color:var(--accent);" id="orderingLabel">—</span>
+    </div>
+
+    <div class="form-card">
+      <div class="field-group">
+        <label class="field-label">First Name</label>
+        <input type="text" class="field-input" id="firstName" placeholder="e.g. Thabo" autocomplete="given-name">
+        <div class="field-error" id="err-firstName">Please enter your first name</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Last Name / Surname</label>
+        <input type="text" class="field-input" id="lastName" placeholder="e.g. Nkosi" autocomplete="family-name">
+        <div class="field-error" id="err-lastName">Please enter your surname</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">How should we contact you?</label>
+        <div class="contact-methods">
+          <div class="method-card" id="method-wa" onclick="selectMethod('wa')">
+            <div class="method-icon wa">
+              <svg viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            </div>
+            <div>
+              <div class="method-label">WhatsApp</div>
+              <div class="method-sub">We'll message you</div>
+            </div>
+          </div>
+          <div class="method-card" id="method-em" onclick="selectMethod('em')">
+            <div class="method-icon em">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7 10-7"/></svg>
+            </div>
+            <div>
+              <div class="method-label">Email</div>
+              <div class="method-sub">We'll email you</div>
+            </div>
+          </div>
+        </div>
+        <div class="field-error" id="err-contact-method">Please choose a contact method</div>
+
+        <div class="contact-input-wrap" id="wa-input">
+          <label class="field-label" style="display:flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            WhatsApp / Phone Number
+          </label>
+          <input type="tel" class="field-input" id="waNumber" placeholder="+27 000 000 0000" autocomplete="tel">
+          <div class="field-error" id="err-waNumber">Please enter a valid phone number</div>
+        </div>
+
+        <div class="contact-input-wrap" id="em-input">
+          <label class="field-label" style="display:flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7 10-7"/></svg>
+            Email Address
+          </label>
+          <input type="email" class="field-input" id="emailAddr" placeholder="you@example.com" autocomplete="email">
+          <div class="field-error" id="err-emailAddr">Please enter a valid email address</div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="submitOrder()">
+        ✓ Submit My Order
+      </button>
+    </div>
+  </div>
+
+  <!-- PANEL 3: SUCCESS -->
+  <div class="panel" id="panel3">
+    <div class="success-panel">
+      <div class="success-icon">
+        <svg width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="#4ade80" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="success-title">Order Received! 🎉</div>
+      <p class="success-sub">Thank you! Your order has been received. We'll be in touch with you shortly through your chosen contact method.</p>
+
+      <div class="order-summary-box" id="confirmSummary"></div>
+
+      <button class="back-home-btn" onclick="goBackToStore()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to Store
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Firebase config
+var FB_URL = 'https://charlotte-s-medicine-store-default-rtdb.firebaseio.com';
+
+// Read URL params
+function getParams(){
+  var p=new URLSearchParams(window.location.search);
+  return {
+    product: p.get('product')||'Unknown Product',
+    price:   p.get('price')||'',
+    badge:   p.get('badge')||'Product',
+    img:     p.get('img')||''
+  };
+}
+
+var params = getParams();
+var selectedMethod = null;
+var orderData = {};
+var resetHistory = []; // track resets
+
+// Populate product display
+window.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('productNameDisplay').textContent  = params.product;
+  document.getElementById('productPriceDisplay').textContent = params.price;
+  document.getElementById('productBadgeDisplay').textContent = params.badge;
+  document.getElementById('orderingLabel').textContent = params.product + ' — ' + params.price;
+  if(params.img){
+    var imgEl = document.getElementById('productImgDisplay');
+    imgEl.innerHTML = '<img src="'+params.img+'" alt="'+params.product+'">';
+  }
+
+  // Log visit to Firebase
+  sendToFirebase('visits', {
+    type: 'page_visit',
+    product: params.product,
+    price: params.price,
+    timestamp: new Date().toISOString(),
+    userAgent: navigator.userAgent
+  });
+});
+
+// Step navigation
+function goToStep2(){
+  document.getElementById('panel1').classList.remove('active');
+  document.getElementById('panel2').classList.add('active');
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step1').classList.add('done');
+  document.getElementById('step2').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectMethod(m){
+  selectedMethod = m;
+  document.getElementById('method-wa').classList.toggle('selected', m==='wa');
+  document.getElementById('method-em').classList.toggle('selected', m==='em');
+  document.getElementById('wa-input').classList.toggle('show', m==='wa');
+  document.getElementById('em-input').classList.toggle('show', m==='em');
+  document.getElementById('err-contact-method').classList.remove('show');
+}
+
+function validate(){
+  var ok = true;
+  var fn=document.getElementById('firstName').value.trim();
+  var ln=document.getElementById('lastName').value.trim();
+  if(!fn){ document.getElementById('err-firstName').classList.add('show'); document.getElementById('firstName').classList.add('err'); ok=false; }
+  else { document.getElementById('err-firstName').classList.remove('show'); document.getElementById('firstName').classList.remove('err'); }
+  if(!ln){ document.getElementById('err-lastName').classList.add('show'); document.getElementById('lastName').classList.add('err'); ok=false; }
+  else { document.getElementById('err-lastName').classList.remove('show'); document.getElementById('lastName').classList.remove('err'); }
+  if(!selectedMethod){ document.getElementById('err-contact-method').classList.add('show'); ok=false; }
+  if(selectedMethod==='wa'){
+    var wa=document.getElementById('waNumber').value.trim();
+    if(!wa||wa.length<7){ document.getElementById('err-waNumber').classList.add('show'); document.getElementById('waNumber').classList.add('err'); ok=false; }
+    else { document.getElementById('err-waNumber').classList.remove('show'); document.getElementById('waNumber').classList.remove('err'); }
+  }
+  if(selectedMethod==='em'){
+    var em=document.getElementById('emailAddr').value.trim();
+    if(!em||!em.includes('@')){ document.getElementById('err-emailAddr').classList.add('show'); document.getElementById('emailAddr').classList.add('err'); ok=false; }
+    else { document.getElementById('err-emailAddr').classList.remove('show'); document.getElementById('emailAddr').classList.remove('err'); }
+  }
+  return ok;
+}
+
+function submitOrder(){
+  if(!validate()) return;
+  var btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent='Sending…';
+
+  var fn=document.getElementById('firstName').value.trim();
+  var ln=document.getElementById('lastName').value.trim();
+  var contact = selectedMethod==='wa'
+    ? {method:'WhatsApp', value: document.getElementById('waNumber').value.trim()}
+    : {method:'Email',    value: document.getElementById('emailAddr').value.trim()};
+
+  orderData = {
+    type: 'order',
+    firstName: fn, lastName: ln,
+    fullName: fn+' '+ln,
+    contactMethod: contact.method,
+    contactValue:  contact.value,
+    product: params.product,
+    price:   params.price,
+    badge:   params.badge,
+    timestamp: new Date().toISOString(),
+    resetCount: resetHistory.length,
+    resetHistory: resetHistory
+  };
+
+  sendToFirebase('orders', orderData, function(success){
+    btn.disabled=false;
+    if(success){
+      showSuccess();
+    } else {
+      btn.textContent='✓ Submit My Order';
+      showToast('Connection issue — please try again');
+    }
+  });
+}
+
+function showSuccess(){
+  document.getElementById('panel2').classList.remove('active');
+  document.getElementById('panel3').classList.add('active');
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step2').classList.add('done');
+  document.getElementById('step3').classList.add('active','done');
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  var contact = orderData.contactMethod==='WhatsApp'
+    ? {icon:'📱', val: orderData.contactValue}
+    : {icon:'📧', val: orderData.contactValue};
+
+  document.getElementById('confirmSummary').innerHTML =
+    '<div class="summary-row"><span class="summary-label">Product</span><span class="summary-val">'+orderData.product+'</span></div>'+
+    '<div class="summary-row"><span class="summary-label">Price</span><span class="summary-val" style="color:var(--accent);">'+orderData.price+'</span></div>'+
+    '<div class="summary-row"><span class="summary-label">Name</span><span class="summary-val">'+orderData.fullName+'</span></div>'+
+    '<div class="summary-row"><span class="summary-label">'+contact.icon+' Contact</span><span class="summary-val">'+contact.val+'</span></div>';
+}
+
+function goBack(){
+  var cur = getCurrentPanel();
+  if(cur===2){
+    document.getElementById('panel2').classList.remove('active');
+    document.getElementById('panel1').classList.add('active');
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step1').classList.remove('done');
+    document.getElementById('step1').classList.add('active');
+  } else {
+    // go back to store
+    goBackToStore();
+  }
+}
+
+function goBackToStore(){
+  window.location.href = 'index.html'; // goes to store
+}
+
+function getCurrentPanel(){
+  if(document.getElementById('panel2').classList.contains('active')) return 2;
+  if(document.getElementById('panel3').classList.contains('active')) return 3;
+  return 1;
+}
+
+function resetAll(){
+  // Log reset event
+  var resetEntry = {
+    timestamp: new Date().toISOString(),
+    panelWas: getCurrentPanel(),
+    productWas: params.product,
+    partialData: {
+      firstName: document.getElementById('firstName').value,
+      lastName:  document.getElementById('lastName').value,
+      method:    selectedMethod
+    }
+  };
+  resetHistory.push(resetEntry);
+  sendToFirebase('resets', {
+    type: 'reset',
+    product: params.product,
+    timestamp: resetEntry.timestamp,
+    panelWas: resetEntry.panelWas,
+    partialFirstName: resetEntry.partialData.firstName,
+    partialLastName:  resetEntry.partialData.lastName
+  });
+
+  // Reset UI
+  ['panel2','panel3'].forEach(function(id){ document.getElementById(id).classList.remove('active'); });
+  document.getElementById('panel1').classList.add('active');
+  ['step2','step3'].forEach(function(id){ document.getElementById(id).classList.remove('active','done'); });
+  document.getElementById('step1').classList.remove('done');
+  document.getElementById('step1').classList.add('active');
+
+  // Clear form
+  ['firstName','lastName','waNumber','emailAddr'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['err-firstName','err-lastName','err-waNumber','err-emailAddr','err-contact-method'].forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+  ['firstName','lastName','waNumber','emailAddr'].forEach(function(id){ document.getElementById(id).classList.remove('err'); });
+  selectedMethod = null;
+  document.getElementById('method-wa').classList.remove('selected');
+  document.getElementById('method-em').classList.remove('selected');
+  document.getElementById('wa-input').classList.remove('show');
+  document.getElementById('em-input').classList.remove('show');
+
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast('Reset! Starting fresh…');
+}
+
+// Firebase helper
+function sendToFirebase(collection, data, callback){
+  fetch(FB_URL + '/' + collection + '.json', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(){ if(callback) callback(true); })
+  .catch(function(){ if(callback) callback(false); });
+}
+
+var toastTimer;
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },3000);
+}
+</script>
+</body>
+</html>
